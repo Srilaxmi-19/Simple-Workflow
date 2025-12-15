@@ -1,0 +1,42 @@
+
+name: Simple Workflow
+
+# Trigger manually
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+
+jobs:
+  run-simple-job:
+    runs-on: ubuntu-latest
+
+    # Bind to selected environment
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      # Checkout code
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Print environment info
+      - name: Show environment
+        run: echo "Running in ${{ github.event.inputs.environment }} environment"
+
+      # Use secret from environment
+      - name: Use secret
+        env:
+          MY_SECRET: ${{ secrets.MY_SECRET }}
+        run: |
+          if [ -z "$MY_SECRET" ]; then
+            echo "Secret not found!"
+            exit 1
+          else
+            echo "Secret is available (value hidden)"
+          fi
